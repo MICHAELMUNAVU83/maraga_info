@@ -813,8 +813,6 @@ defmodule MaragaInfoWeb.HomeLive.Index do
             </p>
             <a
               href={donate_amount_url(@donate_url, @donate_amount && to_string(@donate_amount))}
-              target="_blank"
-              rel="noopener"
               class="flex w-full items-center justify-between rounded-[10px] bg-red-500 px-6 py-4 font-head text-lg font-semibold uppercase tracking-[0.04em] text-white transition hover:bg-red-600"
             >
               Donate now
@@ -1449,9 +1447,14 @@ defmodule MaragaInfoWeb.HomeLive.Index do
     ~H"""
     <.link
       navigate={@video.href}
-      class="group relative block h-[220px] w-[320px] shrink-0 overflow-hidden rounded-[10px] shadow-[0_10px_30px_#0006] sm:h-[260px] sm:w-[420px]"
-      style={"background-image: url('#{@video.thumb}'); background-size: cover; background-position: center;"}
+      class="group relative block h-[220px] w-[320px] shrink-0 overflow-hidden rounded-[10px] bg-black shadow-[0_10px_30px_#0006] sm:h-[260px] sm:w-[420px]"
     >
+      <img
+        src={@video.thumb}
+        alt=""
+        loading="lazy"
+        class="absolute inset-0 h-full w-full scale-110 object-cover object-center transition duration-500 group-hover:scale-[1.15] sm:scale-100 sm:group-hover:scale-105"
+      />
       <div class="absolute inset-0 bg-black/50 transition group-hover:bg-black/35"></div>
       <div class="absolute inset-0 flex items-center justify-center">
         <span class="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-lg transition group-hover:scale-110">
@@ -1532,8 +1535,6 @@ defmodule MaragaInfoWeb.HomeLive.Index do
     ~H"""
     <a
       href={donate_amount_url(@donate_url, @amount)}
-      rel="noopener"
-      target="_blank"
       class="block rounded-[5px] border border-[#e6e6e6] bg-white px-5 py-3 font-head font-medium text-blueink transition hover:border-crimson hover:bg-crimson hover:text-white"
     >
       {@label}

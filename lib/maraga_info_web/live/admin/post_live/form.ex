@@ -411,11 +411,11 @@ defmodule MaragaInfoWeb.Admin.PostLive.Form do
 
       String.starts_with?(path, "/admin/media-invitations") ->
         %{
-          singular_title: "media invitation",
+          singular_title: "media appearance",
           base_path: "/admin/media-invitations",
           fixed_category: Post.media_invitation_category(),
           categories_scope: :media_invitations,
-          subtitle: "Create press advisories and invitations for campaign events and briefings."
+          subtitle: "Add a television interview, podcast conversation, or other media appearance."
         }
 
       String.starts_with?(path, "/admin/blogs") ->

@@ -261,7 +261,7 @@ defmodule MaragaInfoWeb.AdminComponents do
       %{label: "Newsletters", href: ~p"/admin/newsletters", icon: "hero-newspaper"},
       %{label: "Press Releases", href: ~p"/admin/press-releases", icon: "hero-megaphone"},
       %{
-        label: "Media Invitations",
+        label: "Maraga in the Media",
         href: ~p"/admin/media-invitations",
         icon: "hero-envelope-open"
       },

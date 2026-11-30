@@ -45,7 +45,7 @@ defmodule MaragaInfo.Content.NavLink do
          {"Videos", "/media/videos"}
        ]},
       {"Press", nil, "right",
-       [{"Press Releases", "/press-releases"}, {"Media Invitations", "/media-invitations"}]},
+       [{"Press Releases", "/press-releases"}, {"Maraga in the Media", "/media-invitations"}]},
       {"Events", "/events", "right", []},
       {"Shop", "https://davidmaraga.shop", "right", []}
     ]

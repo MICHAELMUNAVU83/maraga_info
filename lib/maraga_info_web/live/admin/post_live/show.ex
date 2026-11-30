@@ -33,7 +33,7 @@ defmodule MaragaInfoWeb.Admin.PostLive.Show do
         %{base_path: "/admin/press-releases", singular: "press release"}
 
       String.starts_with?(path, "/admin/media-invitations") ->
-        %{base_path: "/admin/media-invitations", singular: "media invitation"}
+        %{base_path: "/admin/media-invitations", singular: "media appearance"}
 
       String.starts_with?(path, "/admin/blogs") ->
         %{base_path: "/admin/blogs", singular: "blog post"}

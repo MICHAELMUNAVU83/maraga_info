@@ -18,4 +18,18 @@ defmodule MaragaInfoWeb.PressReleasesLive.IndexTest do
     refute html =~ ~s(<img src="" alt="#{post.title}")
     refute html =~ ~s(alt="#{post.title}")
   end
+
+  test "presents media appearances separately from the gallery", %{conn: conn} do
+    post_fixture(%{
+      title: "David Maraga on the national conversation",
+      category: MaragaInfo.Content.Post.media_invitation_category(),
+      video_url: "https://www.youtube.com/watch?v=example"
+    })
+
+    {:ok, _view, html} = live(conn, ~p"/media-invitations")
+
+    assert html =~ "Maraga in the Media"
+    assert html =~ "David Maraga on the national conversation"
+    refute html =~ "Media Gallery"
+  end
 end

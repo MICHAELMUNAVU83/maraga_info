@@ -156,12 +156,12 @@ defmodule MaragaInfoWeb.PressReleasesLive.Index do
     if String.ends_with?(path, "/media-invitations") do
       %{
         scope: :media_invitations,
-        title: "Media Invitations",
+        title: "Maraga in the Media",
         heading: "Maraga in the Media",
         canonical_path: "/media-invitations",
         layout: :cards,
         description:
-          "Official media advisories and invitation notices from David Maraga's 2027 campaign."
+          "Watch David Maraga's television interviews, podcast conversations, and other media appearances."
       }
     else
       %{

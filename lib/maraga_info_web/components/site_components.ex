@@ -588,12 +588,7 @@ defmodule MaragaInfoWeb.SiteComponents do
           </a>
           <a href="/media/photos" class="transition hover:text-crimson">Photos</a>
           <a href="/press-releases" class="transition hover:text-crimson">Press</a>
-          <a
-            href="https://donations.davidmaraga.com/"
-            target="_blank"
-            rel="noopener"
-            class="transition hover:text-crimson"
-          >
+          <a href="https://donations.davidmaraga.com/" class="transition hover:text-crimson">
             Donate
           </a>
         </nav>
@@ -735,11 +730,11 @@ defmodule MaragaInfoWeb.SiteComponents do
       },
       %{
         group: "Page",
-        title: "Media Invitations",
+        title: "Maraga in the Media",
         href: "/media-invitations",
-        description: "Invitations and press notices.",
+        description: "TV interviews, podcasts, and media appearances.",
         external?: false,
-        search_text: "media invitations press notices"
+        search_text: "maraga media interviews television tv podcasts videos"
       },
       %{
         group: "Page",

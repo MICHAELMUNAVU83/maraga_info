@@ -37,7 +37,7 @@ defmodule MaragaInfoWeb.Admin.SectionLive do
       title: "Press",
       subtitle: "Messaging, archive intros, and supporting copy for the press hub.",
       description:
-        "Future iterations can manage the press landing page and the copy shown above press releases and media invitations."
+        "Future iterations can manage the press landing page and the copy shown above press releases and Maraga in the Media."
     },
     page_shop: %{
       title: "Shop",

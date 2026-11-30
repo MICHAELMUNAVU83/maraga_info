@@ -30,7 +30,8 @@ defmodule MaragaInfoWeb.EventsLive.Index do
      |> assign(:events, events)
      |> assign(:events_by_date, group_by_date(events))
      |> assign(:weeks, calendar_weeks(month))
-     |> assign(:upcoming, upcoming_events(events))}
+     |> assign(:upcoming, upcoming_events(events))
+     |> assign(:past, past_events(events))}
   end
 
   defp parse_month(nil), do: Date.beginning_of_month(Date.utc_today())
@@ -65,6 +66,14 @@ defmodule MaragaInfoWeb.EventsLive.Index do
     events
     |> Enum.filter(fn event -> Date.compare(DateTime.to_date(event.starts_at), today) != :lt end)
     |> Enum.take(6)
+  end
+
+  defp past_events(events) do
+    today = Date.utc_today()
+
+    events
+    |> Enum.filter(fn event -> Date.compare(DateTime.to_date(event.starts_at), today) == :lt end)
+    |> Enum.sort_by(& &1.starts_at, {:desc, DateTime})
   end
 
   @impl true
@@ -139,6 +148,26 @@ defmodule MaragaInfoWeb.EventsLive.Index do
 
             <div :if={@upcoming != []} class="mt-6 space-y-4">
               <.upcoming_card :for={event <- @upcoming} event={event} />
+            </div>
+
+            <div class="mt-12 flex items-end justify-between gap-4">
+              <h2 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
+                Past <span class="text-crimson">Events</span>
+              </h2>
+              <span
+                :if={@past != []}
+                class="text-xs font-semibold uppercase tracking-[0.12em] text-grayink"
+              >
+                {length(@past)} archived
+              </span>
+            </div>
+
+            <div :if={@past == []} class="mt-6 rounded-[8px] bg-white px-6 py-10 text-center">
+              <p class="text-base leading-7 text-grayink">No past events have been archived yet.</p>
+            </div>
+
+            <div :if={@past != []} class="mt-6 space-y-4">
+              <.past_event_card :for={event <- @past} event={event} />
             </div>
           </aside>
         </div>
@@ -235,6 +264,26 @@ defmodule MaragaInfoWeb.EventsLive.Index do
           </p>
         </div>
       </div>
+    </article>
+    """
+  end
+
+  attr :event, :map, required: true
+
+  defp past_event_card(assigns) do
+    ~H"""
+    <article class="rounded-[8px] border border-zinc-200 bg-white p-4 opacity-90 transition hover:border-crimson hover:opacity-100">
+      <.link navigate={~p"/events/#{@event.id}"} class="block">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-crimson">
+          {Calendar.strftime(@event.starts_at, "%b %-d, %Y")}
+        </p>
+        <h3 class="mt-1 font-head text-lg uppercase tracking-[0.04em] text-blueink">
+          {@event.title}
+        </h3>
+        <p :if={present?(@event.location)} class="mt-1 text-sm text-grayink">
+          {@event.location}
+        </p>
+      </.link>
     </article>
     """
   end

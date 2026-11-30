@@ -103,15 +103,16 @@ defmodule MaragaInfoWeb.Admin.PostLive.Index do
       String.starts_with?(path, "/admin/media-invitations") ->
         %{
           scope: :media_invitations,
-          title: "Media Invitations",
-          subtitle: "Manage invitation notices and media advisories for the press corps.",
-          singular_title: "Media invitation",
-          new_label: "New media invitation",
+          title: "Maraga in the Media",
+          subtitle:
+            "Publish television interviews, podcast conversations, and other media appearances.",
+          singular_title: "Media appearance",
+          new_label: "New media appearance",
           base_path: "/admin/media-invitations",
-          panel_title: "All media invitations",
-          panel_subtitle: "Search and manage media advisories and event invites.",
-          empty_title: "No media invitations yet",
-          empty_description: "Create the first media invitation to brief reporters and editors."
+          panel_title: "All media appearances",
+          panel_subtitle: "Search and manage interviews, podcasts, and broadcast appearances.",
+          empty_title: "No media appearances yet",
+          empty_description: "Add the first interview, podcast, or television appearance."
         }
 
       String.starts_with?(path, "/admin/blogs") ->
