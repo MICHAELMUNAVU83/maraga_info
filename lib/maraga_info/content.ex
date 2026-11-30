@@ -9,6 +9,7 @@ defmodule MaragaInfo.Content do
   alias MaragaInfo.Accounts.User
   alias MaragaInfo.Content.Event
   alias MaragaInfo.Content.MediaItem
+  alias MaragaInfo.Content.MediaFolder
   alias MaragaInfo.Content.NavLink
   alias MaragaInfo.Content.Post
   alias MaragaInfo.Content.SiteSetting
@@ -291,6 +292,19 @@ defmodule MaragaInfo.Content do
   defp preload_author(post), do: Repo.preload(post, :author)
 
   ## Media items
+
+  def list_media_folders(opts \\ []) do
+    MediaFolder
+    |> maybe_filter_media_type(Keyword.get(opts, :media_type))
+    |> order_by([folder], asc: fragment("lower(?)", folder.name))
+    |> Repo.all()
+  end
+
+  def create_media_folder(attrs) do
+    %MediaFolder{}
+    |> MediaFolder.changeset(attrs)
+    |> Repo.insert()
+  end
 
   @doc """
   Returns media items ordered for display.

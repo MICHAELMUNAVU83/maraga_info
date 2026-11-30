@@ -3,6 +3,41 @@ defmodule MaragaInfo.ContentTest do
 
   alias MaragaInfo.Content
 
+  describe "media items" do
+    test "stores the selected visible area for a photo" do
+      assert {:ok, item} =
+               Content.create_media_item(%{
+                 title: "Positioned photo",
+                 category: "Campaign trail",
+                 media_type: "photo",
+                 image_url: "/images/gallery/1.jpg",
+                 image_position_x: 24,
+                 image_position_y: 76
+               })
+
+      assert item.image_position_x == 24
+      assert item.image_position_y == 76
+
+      assert MaragaInfo.Content.MediaItem.image_position_style(item) ==
+               "object-position: 24% 76%"
+    end
+
+    test "photo positions must stay within the image" do
+      assert {:error, changeset} =
+               Content.create_media_item(%{
+                 title: "Invalid position",
+                 category: "Campaign trail",
+                 media_type: "photo",
+                 image_url: "/images/gallery/1.jpg",
+                 image_position_x: -1,
+                 image_position_y: 101
+               })
+
+      assert "must be greater than or equal to 0" in errors_on(changeset).image_position_x
+      assert "must be less than or equal to 100" in errors_on(changeset).image_position_y
+    end
+  end
+
   describe "posts" do
     alias MaragaInfo.Content.Post
 

@@ -19,6 +19,8 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
      |> assign(:page_title, "Media Library")
      |> assign(:page_subtitle, "Upload and organise campaign media.")
      |> assign(:show_form, false)
+     |> assign(:show_folder_form, false)
+     |> assign(:folder_error, nil)
      |> assign(:editing, nil)
      |> assign(:image_url, nil)
      |> assign(:video_url, nil)
@@ -59,6 +61,39 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
   end
 
   ## Events
+
+  def handle_event("open_folder_form", _params, socket) do
+    {:noreply, assign(socket, show_folder_form: true, folder_error: nil)}
+  end
+
+  def handle_event("close_folder_form", _params, socket) do
+    {:noreply, assign(socket, show_folder_form: false, folder_error: nil)}
+  end
+
+  def handle_event("create_folder", %{"folder" => %{"name" => name}}, socket) do
+    case Content.create_media_folder(%{
+           name: name,
+           media_type: socket.assigns.scope.media_type
+         }) do
+      {:ok, folder} ->
+        {:noreply,
+         socket
+         |> assign(show_folder_form: false, folder_error: nil)
+         |> put_flash(
+           :info,
+           "Folder created — add the first #{String.downcase(socket.assigns.scope.singular)}."
+         )
+         |> push_patch(to: folder_path(socket.assigns.scope.base_path, folder.name))}
+
+      {:error, changeset} ->
+        message =
+          if changeset.errors[:name],
+            do: "Enter a unique folder name with at least 2 characters.",
+            else: "Could not create this folder."
+
+        {:noreply, assign(socket, :folder_error, message)}
+    end
+  end
 
   @impl true
   def handle_event("new", _params, socket) do
@@ -199,6 +234,7 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
 
   defp load_items(socket) do
     all_items = Content.list_media_items(media_type: socket.assigns.scope.media_type)
+    saved_folders = Content.list_media_folders(media_type: socket.assigns.scope.media_type)
     folder = socket.assigns[:folder]
 
     items =
@@ -206,18 +242,22 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
 
     socket
     |> assign(:items, items)
-    |> assign(:folders, build_folders(all_items))
+    |> assign(:folders, build_folders(all_items, saved_folders))
     |> assign(:stats, item_stats(items))
   end
 
-  defp build_folders(items) do
-    items
-    |> Enum.group_by(& &1.category)
-    |> Enum.map(fn {name, folder_items} ->
+  defp build_folders(items, saved_folders) do
+    item_groups = Enum.group_by(items, & &1.category)
+
+    (Map.keys(item_groups) ++ Enum.map(saved_folders, & &1.name))
+    |> Enum.uniq()
+    |> Enum.map(fn name ->
+      folder_items = Map.get(item_groups, name, [])
+
       %{
         name: name,
         count: length(folder_items),
-        cover: Enum.find_value(folder_items, & &1.image_url)
+        cover: Enum.find(folder_items, & &1.image_url)
       }
     end)
     |> Enum.sort_by(&String.downcase(&1.name || ""))
@@ -353,6 +393,14 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           <.icon name="hero-arrow-top-right-on-square-mini" class="h-4 w-4" /> View gallery
         </.link>
         <button
+          :if={@scope.media_type in ["photo", "video"]}
+          type="button"
+          phx-click="open_folder_form"
+          class="inline-flex items-center gap-2 rounded-lg border border-blueink px-4 py-2.5 text-sm font-semibold text-blueink transition hover:bg-blueink/5"
+        >
+          <.icon name="hero-folder-plus-mini" class="h-4 w-4" /> Create folder
+        </button>
+        <button
           type="button"
           phx-click="new"
           class="inline-flex items-center gap-2 rounded-lg bg-blueink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blueink/90"
@@ -378,6 +426,22 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           title="Folders"
           subtitle="Each folder is an album in the public gallery. Open one to manage its items."
         >
+          <div class="mb-5 flex flex-col gap-3 rounded-xl bg-blueink/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm font-semibold text-zinc-900">Organise media into folders</p>
+              <p class="mt-1 text-xs leading-5 text-zinc-600">
+                Create a folder first, open it, then add photos or videos directly to it.
+              </p>
+            </div>
+            <button
+              :if={@scope.media_type in ["photo", "video"]}
+              type="button"
+              phx-click="open_folder_form"
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blueink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blueink/90"
+            >
+              <.icon name="hero-folder-plus-mini" class="h-4 w-4" /> New folder
+            </button>
+          </div>
           <div :if={@folders != []} class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
             <.link
               :for={folder <- @folders}
@@ -387,9 +451,10 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
               <div class="relative aspect-[4/3] overflow-hidden bg-zinc-100">
                 <img
                   :if={folder.cover}
-                  src={folder.cover}
+                  src={folder.cover.image_url}
                   alt={folder.name}
                   class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  style={MediaItem.image_position_style(folder.cover)}
                 />
                 <div :if={!folder.cover} class="flex h-full items-center justify-center text-zinc-400">
                   <.icon name="hero-folder" class="h-12 w-12" />
@@ -405,7 +470,7 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           <.admin_empty_state
             :if={@folders == []}
             title="No folders yet"
-            description="Add a photo and type an album name, e.g. Ukatiba Caravan Bungoma, to create the first folder."
+            description="Select New folder, give it a name, then add pictures from inside it."
           />
         </.admin_panel>
 
@@ -414,12 +479,21 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           title={@folder}
           subtitle={"#{@stats.total} item(s) in this folder"}
         >
-          <.link
-            patch={@scope.base_path}
-            class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-blueink hover:underline"
-          >
-            <.icon name="hero-arrow-left-mini" class="h-4 w-4" /> All folders
-          </.link>
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <.link
+              patch={@scope.base_path}
+              class="inline-flex items-center gap-1 text-sm font-medium text-blueink hover:underline"
+            >
+              <.icon name="hero-arrow-left-mini" class="h-4 w-4" /> All folders
+            </.link>
+            <button
+              type="button"
+              phx-click="new"
+              class="inline-flex items-center gap-2 rounded-lg bg-blueink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blueink/90"
+            >
+              <.icon name="hero-plus-mini" class="h-4 w-4" /> Add to this folder
+            </button>
+          </div>
           <div :if={@items != []} class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div
               :for={item <- @items}
@@ -431,6 +505,7 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
                   src={item.image_url}
                   alt={item.title}
                   class="h-full w-full object-cover"
+                  style={MediaItem.image_position_style(item)}
                 />
                 <div
                   :if={item.media_type == "video" and is_nil(item.image_url)}
@@ -485,6 +560,62 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
         </.admin_panel>
       </div>
 
+      <.modal
+        :if={@show_folder_form}
+        id="folder-form-modal"
+        show
+        on_cancel={JS.push("close_folder_form")}
+      >
+        <div class="flex items-start gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blueink/10 text-blueink">
+            <.icon name="hero-folder-plus" class="h-5 w-5" />
+          </span>
+          <div>
+            <h2 class="text-lg font-semibold text-zinc-900">Create a new folder</h2>
+            <p class="mt-1 text-sm text-zinc-500">
+              Pictures added to this folder will appear together as one album.
+            </p>
+          </div>
+        </div>
+
+        <form phx-submit="create_folder" class="mt-6 space-y-5">
+          <div>
+            <label for="folder-name" class="block text-sm font-medium text-zinc-700">
+              Folder name
+            </label>
+            <input
+              id="folder-name"
+              name="folder[name]"
+              type="text"
+              required
+              minlength="2"
+              maxlength="80"
+              autofocus
+              placeholder="e.g. Ukatiba Caravan Bungoma"
+              class="mt-2 block w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-blueink focus:ring-2 focus:ring-blueink/20"
+            />
+            <p :if={@folder_error} class="mt-2 text-sm text-red-600">{@folder_error}</p>
+          </div>
+
+          <div class="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              phx-click="close_folder_form"
+              class="rounded-lg px-4 py-2.5 text-sm font-medium text-zinc-600 hover:text-zinc-900"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              phx-disable-with="Creating..."
+              class="rounded-lg bg-blueink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blueink/90"
+            >
+              Create and open folder
+            </button>
+          </div>
+        </form>
+      </.modal>
+
       <.modal :if={@show_form} id="media-form-modal" show on_cancel={JS.push("close_form")}>
         <h2 class="text-lg font-semibold text-zinc-900">
           {if @editing && @editing.id,
@@ -517,17 +648,63 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           <div :if={current_media_type(@form, @scope) == "photo"}>
             <div
               :if={current_image(@image_url, @form)}
-              class="relative overflow-hidden rounded-lg border border-zinc-200"
+              id="media-position-editor"
+              phx-hook="CoverPosition"
+              data-position-x={@form[:image_position_x].value || 50}
+              data-position-y={@form[:image_position_y].value || 50}
+              class="space-y-2"
             >
-              <img src={current_image(@image_url, @form)} class="aspect-video w-full object-cover" />
-              <button
-                type="button"
-                phx-click="remove_image"
-                class="absolute right-2 top-2 rounded-md bg-white/90 p-1.5 text-zinc-700 shadow-sm transition hover:text-red-600"
-                aria-label="Remove image"
+              <div
+                data-cover-frame
+                class="group relative cursor-grab touch-none select-none overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 active:cursor-grabbing"
               >
-                <.icon name="hero-x-mark-mini" class="h-4 w-4" />
-              </button>
+                <img
+                  data-cover-image
+                  src={current_image(@image_url, @form)}
+                  draggable="false"
+                  class="pointer-events-none aspect-video w-full object-cover"
+                  style={
+                    "object-position: #{@form[:image_position_x].value || 50}% #{@form[:image_position_y].value || 50}%"
+                  }
+                />
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                  <span class="rounded-md bg-black/70 px-3 py-2 text-xs font-semibold text-white shadow">
+                    Drag to choose the visible area
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  phx-click="remove_image"
+                  class="absolute right-2 top-2 rounded-md bg-white/90 p-1.5 text-zinc-700 shadow-sm transition hover:text-red-600"
+                  aria-label="Remove image"
+                >
+                  <.icon name="hero-x-mark-mini" class="h-4 w-4" />
+                </button>
+              </div>
+
+              <input
+                data-position-x-input
+                type="hidden"
+                name="media_item[image_position_x]"
+                value={@form[:image_position_x].value || 50}
+              />
+              <input
+                data-position-y-input
+                type="hidden"
+                name="media_item[image_position_y]"
+                value={@form[:image_position_y].value || 50}
+              />
+
+              <div class="flex items-center justify-between gap-3 text-xs text-zinc-500">
+                <span>Drag the photo until the important part is inside the frame.</span>
+                <button
+                  data-reset-position
+                  type="button"
+                  class="shrink-0 font-medium text-blueink hover:text-crimson"
+                >
+                  Center photo
+                </button>
+              </div>
             </div>
 
             <label
@@ -663,7 +840,7 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           <.input
             field={@form[:category]}
             type="text"
-            label="Album / category"
+            label="Folder"
             list="media-category-options"
             placeholder="e.g. Ukatiba Caravan Bungoma"
             autocomplete="off"
@@ -672,7 +849,9 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
             <option :for={category <- category_suggestions()} value={category} />
           </datalist>
           <p class="-mt-2 text-xs text-zinc-500">
-            Pick an existing album or type a new name. Each album shows as its own folder in the public gallery.
+            {if @folder,
+              do: "This item will be added to the #{@folder} folder.",
+              else: "Pick an existing folder or type a new folder name."}
           </p>
           <.input field={@form[:description]} type="textarea" label="Description (optional)" rows="3" />
           <.input field={@form[:position]} type="number" label="Sort order" />

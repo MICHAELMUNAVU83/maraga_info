@@ -60,7 +60,7 @@ defmodule MaragaInfoWeb.MediaLive.Index do
       %{
         name: name,
         count: length(folder_items),
-        cover: Enum.find_value(folder_items, & &1.image_url)
+        cover: Enum.find(folder_items, & &1.image_url)
       }
     end)
     |> Enum.sort_by(&String.downcase(&1.name || ""))
@@ -213,7 +213,8 @@ defmodule MaragaInfoWeb.MediaLive.Index do
         src={@item.image_url}
         alt={@item.title}
         loading="lazy"
-        class="h-72 w-full object-cover object-[center_30%] transition duration-500 group-hover:scale-105"
+        class="h-72 w-full object-cover transition duration-500 group-hover:scale-105"
+        style={MaragaInfo.Content.MediaItem.image_position_style(@item)}
       />
       <div
         :if={@item.media_type == "video" and is_nil(@item.image_url)}
@@ -259,10 +260,11 @@ defmodule MaragaInfoWeb.MediaLive.Index do
     >
       <img
         :if={@folder.cover}
-        src={@folder.cover}
+        src={@folder.cover.image_url}
         alt={@folder.name}
         loading="lazy"
-        class="h-72 w-full object-cover object-[center_30%] transition duration-500 group-hover:scale-105"
+        class="h-72 w-full object-cover transition duration-500 group-hover:scale-105"
+        style={MaragaInfo.Content.MediaItem.image_position_style(@folder.cover)}
       />
       <div
         :if={!@folder.cover}

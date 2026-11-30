@@ -2,6 +2,7 @@ defmodule MaragaInfoWeb.HomeLive.Index do
   use MaragaInfoWeb, :live_view
 
   alias MaragaInfo.Content
+  alias MaragaInfo.Content.MediaItem
   alias MaragaInfo.Content.Post
   alias MaragaInfo.Volunteers
   alias MaragaInfo.Volunteers.WelcomeNotifier
@@ -291,6 +292,7 @@ defmodule MaragaInfoWeb.HomeLive.Index do
       |> Map.put(:title, item.title)
       |> Map.put(:category, item.category)
       |> Map.put(:description, item.description)
+      |> Map.put(:image_position, MediaItem.image_position_style(item))
     end)
   end
 
@@ -1517,8 +1519,9 @@ defmodule MaragaInfoWeb.HomeLive.Index do
         loading="lazy"
         class={[
           @image.height_class,
-          "w-full object-cover object-[center_30%] transition duration-500 group-hover:scale-105"
+          "w-full object-cover transition duration-500 group-hover:scale-105"
         ]}
+        style={@image.image_position}
       />
       <span class="absolute inset-0 flex items-center justify-center bg-blueink/0 text-4xl font-light text-white opacity-0 transition group-hover:bg-blueink/60 group-hover:opacity-100 sm:text-5xl">
         +
