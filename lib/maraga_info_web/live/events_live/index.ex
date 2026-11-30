@@ -95,68 +95,77 @@ defmodule MaragaInfoWeb.EventsLive.Index do
       </section>
 
       <section class="bg-ghost py-16">
-        <div class="mx-auto grid max-w-container gap-10 px-4 lg:grid-cols-[2fr_1fr]">
-          <div class="rounded-[8px] bg-white p-5 shadow-[0_15px_40px_rgba(15,30,80,0.08)] sm:p-7">
-            <div class="mb-6 flex items-center justify-between">
-              <.link
-                patch={
-                  ~p"/events?#{%{month: month_param(Date.add(Date.beginning_of_month(@month), -1))}}"
-                }
-                class="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 text-blueink transition hover:border-crimson hover:text-crimson"
-                aria-label="Previous month"
-              >
-                <.icon name="hero-chevron-left-mini" class="h-5 w-5" />
-              </.link>
-              <h2 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
-                {Calendar.strftime(@month, "%B %Y")}
-              </h2>
-              <.link
-                patch={~p"/events?#{%{month: month_param(Date.add(Date.end_of_month(@month), 1))}}"}
-                class="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 text-blueink transition hover:border-crimson hover:text-crimson"
-                aria-label="Next month"
-              >
-                <.icon name="hero-chevron-right-mini" class="h-5 w-5" />
-              </.link>
-            </div>
+        <div class="mx-auto max-w-container px-4">
+          <div class="grid items-start gap-10 lg:grid-cols-[2fr_1fr]">
+            <div class="rounded-[8px] bg-white p-5 shadow-[0_15px_40px_rgba(15,30,80,0.08)] sm:p-7">
+              <div class="mb-6 flex items-center justify-between">
+                <.link
+                  patch={
+                    ~p"/events?#{%{month: month_param(Date.add(Date.beginning_of_month(@month), -1))}}"
+                  }
+                  class="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 text-blueink transition hover:border-crimson hover:text-crimson"
+                  aria-label="Previous month"
+                >
+                  <.icon name="hero-chevron-left-mini" class="h-5 w-5" />
+                </.link>
+                <h2 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
+                  {Calendar.strftime(@month, "%B %Y")}
+                </h2>
+                <.link
+                  patch={~p"/events?#{%{month: month_param(Date.add(Date.end_of_month(@month), 1))}}"}
+                  class="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 text-blueink transition hover:border-crimson hover:text-crimson"
+                  aria-label="Next month"
+                >
+                  <.icon name="hero-chevron-right-mini" class="h-5 w-5" />
+                </.link>
+              </div>
 
-            <div class="grid grid-cols-7 gap-px border-b border-zinc-100 pb-2 text-center">
-              <div
-                :for={label <- @weekday_labels}
-                class="font-head text-[11px] font-semibold uppercase tracking-[0.14em] text-grayink"
-              >
-                {label}
+              <div class="grid grid-cols-7 gap-px border-b border-zinc-100 pb-2 text-center">
+                <div
+                  :for={label <- @weekday_labels}
+                  class="font-head text-[11px] font-semibold uppercase tracking-[0.14em] text-grayink"
+                >
+                  {label}
+                </div>
+              </div>
+
+              <div class="mt-2 grid grid-cols-7 gap-1.5">
+                <%= for week <- @weeks, day <- week do %>
+                  <.calendar_day day={day} month={@month} events={Map.get(@events_by_date, day, [])} />
+                <% end %>
               </div>
             </div>
 
-            <div class="mt-2 grid grid-cols-7 gap-1.5">
-              <%= for week <- @weeks, day <- week do %>
-                <.calendar_day day={day} month={@month} events={Map.get(@events_by_date, day, [])} />
-              <% end %>
-            </div>
+            <aside>
+              <h2 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
+                Upcoming <span class="text-crimson">Events</span>
+              </h2>
+
+              <div :if={@upcoming == []} class="mt-6 rounded-[8px] bg-white px-6 py-10 text-center">
+                <p class="text-base leading-7 text-grayink">
+                  No upcoming events scheduled yet. Check back soon.
+                </p>
+              </div>
+
+              <div :if={@upcoming != []} class="mt-6 space-y-4">
+                <.upcoming_card :for={event <- @upcoming} event={event} />
+              </div>
+            </aside>
           </div>
 
-          <aside>
-            <h2 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
-              Upcoming <span class="text-crimson">Events</span>
-            </h2>
-
-            <div :if={@upcoming == []} class="mt-6 rounded-[8px] bg-white px-6 py-10 text-center">
-              <p class="text-base leading-7 text-grayink">
-                No upcoming events scheduled yet. Check back soon.
-              </p>
-            </div>
-
-            <div :if={@upcoming != []} class="mt-6 space-y-4">
-              <.upcoming_card :for={event <- @upcoming} event={event} />
-            </div>
-
-            <div class="mt-12 flex items-end justify-between gap-4">
-              <h2 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
-                Past <span class="text-crimson">Events</span>
-              </h2>
+          <div class="mt-16 border-t border-blueink/10 pt-12">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="font-head text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
+                  Event archive
+                </p>
+                <h2 class="mt-2 font-head text-3xl uppercase tracking-[0.08em] text-blueink sm:text-4xl">
+                  Past <span class="text-crimson">Events</span>
+                </h2>
+              </div>
               <span
                 :if={@past != []}
-                class="text-xs font-semibold uppercase tracking-[0.12em] text-grayink"
+                class="rounded-full bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-grayink shadow-sm"
               >
                 {length(@past)} archived
               </span>
@@ -166,10 +175,10 @@ defmodule MaragaInfoWeb.EventsLive.Index do
               <p class="text-base leading-7 text-grayink">No past events have been archived yet.</p>
             </div>
 
-            <div :if={@past != []} class="mt-6 space-y-4">
+            <div :if={@past != []} class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <.past_event_card :for={event <- @past} event={event} />
             </div>
-          </aside>
+          </div>
         </div>
       </section>
 
@@ -272,8 +281,8 @@ defmodule MaragaInfoWeb.EventsLive.Index do
 
   defp past_event_card(assigns) do
     ~H"""
-    <article class="rounded-[8px] border border-zinc-200 bg-white p-4 opacity-90 transition hover:border-crimson hover:opacity-100">
-      <.link navigate={~p"/events/#{@event.id}"} class="block">
+    <article class="h-full rounded-[8px] border border-zinc-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,30,80,0.05)] transition hover:-translate-y-0.5 hover:border-crimson hover:shadow-[0_12px_30px_rgba(15,30,80,0.10)]">
+      <.link navigate={~p"/events/#{@event.id}"} class="block h-full">
         <p class="text-xs font-bold uppercase tracking-[0.14em] text-crimson">
           {Calendar.strftime(@event.starts_at, "%b %-d, %Y")}
         </p>
