@@ -409,7 +409,11 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
           />
         </.admin_panel>
 
-        <.admin_panel :if={@folder} title={@folder} subtitle={"#{@stats.total} item(s) in this folder"}>
+        <.admin_panel
+          :if={@folder}
+          title={@folder}
+          subtitle={"#{@stats.total} item(s) in this folder"}
+        >
           <.link
             patch={@scope.base_path}
             class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-blueink hover:underline"
@@ -665,10 +669,7 @@ defmodule MaragaInfoWeb.Admin.MediaLive.Index do
             autocomplete="off"
           />
           <datalist id="media-category-options">
-            <option
-              :for={category <- category_suggestions()}
-              value={category}
-            />
+            <option :for={category <- category_suggestions()} value={category} />
           </datalist>
           <p class="-mt-2 text-xs text-zinc-500">
             Pick an existing album or type a new name. Each album shows as its own folder in the public gallery.

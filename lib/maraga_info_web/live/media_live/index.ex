@@ -264,7 +264,10 @@ defmodule MaragaInfoWeb.MediaLive.Index do
         loading="lazy"
         class="h-72 w-full object-cover object-[center_30%] transition duration-500 group-hover:scale-105"
       />
-      <div :if={!@folder.cover} class="flex h-72 w-full items-center justify-center bg-blueink text-white">
+      <div
+        :if={!@folder.cover}
+        class="flex h-72 w-full items-center justify-center bg-blueink text-white"
+      >
         <.icon name="hero-photo" class="h-12 w-12" />
       </div>
       <span class="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-gradient-to-t from-blueink/90 via-blueink/50 to-transparent px-5 pb-5 pt-16">
