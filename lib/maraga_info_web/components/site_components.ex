@@ -452,6 +452,47 @@ defmodule MaragaInfoWeb.SiteComponents do
           </svg>
         </a>
 
+        <button
+          type="button"
+          phx-hook="PlatformShare"
+          id={"#{@id}-instagram"}
+          data-url={@url}
+          data-title={@title}
+          data-platform="Instagram"
+          aria-label="Share on Instagram"
+          title="Share on Instagram"
+          class="flex h-11 w-11 items-center justify-center rounded-full border border-[#dfe4ec] text-grayink transition hover:border-blueink hover:bg-blueink hover:text-white"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          phx-hook="PlatformShare"
+          id={"#{@id}-tiktok"}
+          data-url={@url}
+          data-title={@title}
+          data-platform="TikTok"
+          aria-label="Share on TikTok"
+          title="Share on TikTok"
+          class="flex h-11 w-11 items-center justify-center rounded-full border border-[#dfe4ec] text-grayink transition hover:border-blueink hover:bg-blueink hover:text-white"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16.6 3c.3 2.3 1.6 3.7 3.9 3.9v3.3a9.4 9.4 0 0 1-3.9-1.1v6.2a5.8 5.8 0 1 1-5-5.7v3.4a2.5 2.5 0 1 0 1.6 2.3V3h3.4Z" />
+          </svg>
+        </button>
+
         <a
           href={@whatsapp_url}
           target="_blank"

@@ -542,6 +542,38 @@ const Hooks = {
       });
     },
   },
+
+  PlatformShare: {
+    mounted() {
+      this.handleClick = async () => {
+        const url = this.el.dataset.url;
+        const title = this.el.dataset.title;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, url });
+            return;
+          } catch (error) {
+            if (error.name === "AbortError") return;
+          }
+        }
+
+        try {
+          await navigator.clipboard.writeText(url);
+          const platform = this.el.dataset.platform || "social media";
+          this.el.title = `Link copied — paste it into ${platform}`;
+        } catch (_error) {
+          window.prompt("Copy this link to share it:", url);
+        }
+      };
+
+      this.el.addEventListener("click", this.handleClick);
+    },
+
+    destroyed() {
+      this.el.removeEventListener("click", this.handleClick);
+    },
+  },
 };
 
 const EXIT_INTENT_SESSION_KEY = "maraga_exit_intent_seen";

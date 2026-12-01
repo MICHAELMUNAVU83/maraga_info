@@ -113,6 +113,8 @@ defmodule MaragaInfoWeb.BlogLive.ShowTest do
     {:ok, _view, html} = live(conn, ~p"/blog/#{post.slug}")
 
     assert html =~ "Share this story"
+    assert html =~ ~s(aria-label="Share on Instagram")
+    assert html =~ ~s(aria-label="Share on TikTok")
     assert html =~ "David+Maraga+Info"
     assert html =~ ~s(data-url="https://davidmaraga.info/blog/title-less-press-release")
   end

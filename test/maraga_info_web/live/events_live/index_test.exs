@@ -18,4 +18,18 @@ defmodule MaragaInfoWeb.EventsLive.IndexTest do
     assert html =~ "Past town hall"
     assert html =~ "1 archived"
   end
+
+  test "shows Instagram and TikTok sharing controls on an event", %{conn: conn} do
+    {:ok, event} =
+      MaragaInfo.Content.create_event(%{
+        title: "Nairobi town hall",
+        starts_at: ~U[2027-01-15 10:00:00Z],
+        is_published: true
+      })
+
+    {:ok, _view, html} = live(conn, ~p"/events/#{event.id}")
+
+    assert html =~ ~s(aria-label="Share on Instagram")
+    assert html =~ ~s(aria-label="Share on TikTok")
+  end
 end
