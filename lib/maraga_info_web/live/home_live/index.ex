@@ -865,7 +865,11 @@ defmodule MaragaInfoWeb.HomeLive.Index do
       )
 
     ~H"""
-    <section id="news" phx-hook="RevealOnScroll" class="reveal-on-scroll bg-ghost py-20">
+    <section
+      id="news"
+      phx-hook="RevealOnScroll"
+      class="reveal-on-scroll bg-ghost pb-20 pt-12 md:py-20"
+    >
       <div class="mx-auto max-w-container px-4">
         <.section_heading
           title={"#{@title_prefix} #{@title_accent}"}
