@@ -5,10 +5,10 @@ defmodule MaragaInfoWeb.Admin.MediaLiveTest do
 
   setup :register_and_log_in_user
 
-  test "creates a folder and opens it ready for uploads", %{conn: conn} do
+  test "creates an album and opens it ready for uploads", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/admin/media/photos")
 
-    view |> element("button", "Create folder") |> render_click()
+    view |> element("button", "Create album") |> render_click()
 
     view
     |> form("#folder-form-modal form", folder: %{name: "Western Kenya Tour"})
@@ -19,7 +19,16 @@ defmodule MaragaInfoWeb.Admin.MediaLiveTest do
     assert has_element?(view, "button", "Add to this folder")
 
     view |> element("button", "Add to this folder") |> render_click()
-    assert has_element?(view, ~s(input[name="media_item[category]"][value="Western Kenya Tour"]))
+    assert has_element?(view, ~s(input[name="media_item[media_folder_id]"]))
+  end
+
+  test "new photos are free-standing unless an album is selected", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/admin/media/photos")
+
+    render_click(view, "new")
+
+    assert has_element?(view, ~s(select[name="media_item[media_folder_id]"]))
+    assert has_element?(view, "option", "No album — keep free-standing")
   end
 
   test "uploaded gallery video clears the required error", %{conn: conn} do

@@ -43,22 +43,29 @@ defmodule MaragaInfoWeb.MediaLive.Index do
 
   defp load_items(socket) do
     all_items = Content.list_published_media_items(media_type: socket.assigns.config.media_type)
+    saved_folders = Content.list_media_folders(media_type: socket.assigns.config.media_type)
     folder = socket.assigns.folder
+    current_folder = Enum.find(saved_folders, &(&1.name == folder))
 
     items =
-      if folder, do: Enum.filter(all_items, &(&1.category == folder)), else: []
+      if current_folder,
+        do: Enum.filter(all_items, &(&1.media_folder_id == current_folder.id)),
+        else: Enum.filter(all_items, &is_nil(&1.media_folder_id))
 
     socket
     |> assign(:items, items)
-    |> assign(:folders, build_folders(all_items))
+    |> assign(:folders, build_folders(all_items, saved_folders))
   end
 
-  defp build_folders(items) do
-    items
-    |> Enum.group_by(& &1.category)
-    |> Enum.map(fn {name, folder_items} ->
+  defp build_folders(items, saved_folders) do
+    item_groups = Enum.group_by(items, & &1.media_folder_id)
+
+    saved_folders
+    |> Enum.map(fn folder ->
+      folder_items = Map.get(item_groups, folder.id, [])
+
       %{
-        name: name,
+        name: folder.name,
         count: length(folder_items),
         cover: Enum.find(folder_items, & &1.image_url)
       }
@@ -96,19 +103,26 @@ defmodule MaragaInfoWeb.MediaLive.Index do
         <div class="mx-auto max-w-container px-4">
           <%= if is_nil(@folder) do %>
             <h2 class="mb-10 font-head text-2xl uppercase tracking-[0.08em] text-blueink">
-              {@config.label} <span class="text-crimson">Albums</span>
+              {@config.all_label}
             </h2>
 
-            <div :if={@folders == []} class="rounded-[8px] bg-ghost px-8 py-16 text-center">
+            <div
+              :if={@folders == [] && @items == []}
+              class="rounded-[8px] bg-ghost px-8 py-16 text-center"
+            >
               <h3 class="font-head text-2xl uppercase tracking-[0.08em] text-blueink">
                 No {@config.label |> String.downcase()} here yet
               </h3>
               <p class="mx-auto mt-3 max-w-xl text-base leading-7 text-grayink">
-                Albums added in the admin media library will appear here automatically.
+                Items added in the admin media library will appear here automatically.
               </p>
             </div>
 
-            <div :if={@folders != []} class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              :if={@folders != [] || @items != []}
+              class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              <.media_card :for={item <- @items} item={item} />
               <.folder_card
                 :for={folder <- @folders}
                 folder={folder}

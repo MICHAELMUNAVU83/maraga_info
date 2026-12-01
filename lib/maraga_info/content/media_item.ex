@@ -21,6 +21,7 @@ defmodule MaragaInfo.Content.MediaItem do
     field :position, :integer, default: 0
     field :image_position_x, :integer, default: 50
     field :image_position_y, :integer, default: 50
+    belongs_to :media_folder, MaragaInfo.Content.MediaFolder
 
     timestamps(type: :utc_datetime)
   end
@@ -45,7 +46,8 @@ defmodule MaragaInfo.Content.MediaItem do
       :display_on_landing,
       :position,
       :image_position_x,
-      :image_position_y
+      :image_position_y,
+      :media_folder_id
     ])
     |> validate_required([:title, :category, :media_type])
     |> validate_length(:title, max: 160)

@@ -7,6 +7,7 @@ defmodule MaragaInfo.Content.MediaFolder do
   schema "media_folders" do
     field :name, :string
     field :media_type, :string
+    has_many :media_items, MaragaInfo.Content.MediaItem
 
     timestamps(type: :utc_datetime)
   end
