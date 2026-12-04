@@ -615,7 +615,7 @@ defmodule MaragaInfoWeb.HomeLive.Index do
           get_content(
             assigns.content,
             "home.hero.cta2_href",
-            "https://www.iebc.or.ke/iebc/?constituency"
+            "#volunteer"
           )
       )
 
@@ -678,8 +678,8 @@ defmodule MaragaInfoWeb.HomeLive.Index do
             <div class="flex sm:w-1/2 sm:justify-start sm:pl-3">
               <a
                 href={@cta2_href}
-                rel="noopener"
-                target="_blank"
+                rel={if external_url?(@cta2_href), do: "noopener", else: nil}
+                target={if external_url?(@cta2_href), do: "_blank", else: nil}
                 class="inline-flex w-full min-w-[190px] items-center justify-center rounded-full border-2 border-white px-8 py-3.5 font-head text-[13px] font-bold uppercase tracking-[0.2em] text-white transition duration-300 hover:bg-white hover:text-blueink sm:w-auto"
               >
                 {@cta2_label}
@@ -691,6 +691,11 @@ defmodule MaragaInfoWeb.HomeLive.Index do
     </section>
     """
   end
+
+  defp external_url?(href) when is_binary(href),
+    do: String.starts_with?(href, ["http://", "https://"])
+
+  defp external_url?(_href), do: false
 
   attr :content, :map, default: %{}
   attr :donate_amount, :integer, default: nil

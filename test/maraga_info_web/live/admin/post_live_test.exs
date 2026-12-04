@@ -246,6 +246,34 @@ defmodule MaragaInfoWeb.Admin.PostLiveTest do
     end
   end
 
+  describe "Media appearance embeds" do
+    setup [:register_and_log_in_user]
+
+    test "saves a pasted YouTube URL", %{conn: conn} do
+      {:ok, new_live, html} = live(conn, ~p"/admin/media-invitations/new")
+
+      assert html =~ "Or paste a YouTube / Vimeo link"
+
+      attrs =
+        Map.merge(@create_attrs, %{
+          title: "Maraga television interview",
+          video_url: "https://www.youtube.com/watch?v=XAZy5xHF9i0"
+        })
+
+      result =
+        new_live
+        |> form("#post-form", post: attrs)
+        |> render_submit()
+
+      assert {:ok, _show_live, _html} = follow_redirect(result, conn)
+
+      post =
+        Enum.find(MaragaInfo.Content.list_posts(), &(&1.title == "Maraga television interview"))
+
+      assert post.video_url == "https://www.youtube.com/watch?v=XAZy5xHF9i0"
+    end
+  end
+
   describe "Show" do
     setup [:register_and_log_in_user, :create_post]
 

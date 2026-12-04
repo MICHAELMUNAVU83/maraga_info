@@ -4,6 +4,7 @@ defmodule MaragaInfoWeb.Admin.PostLive.Form do
   alias MaragaInfo.Content
   alias MaragaInfo.Content.Post
   alias MaragaInfoWeb.Uploads
+  alias MaragaInfoWeb.VideoEmbed
 
   @max_image_mb 8
   @max_video_mb 80
@@ -190,7 +191,12 @@ defmodule MaragaInfoWeb.Admin.PostLive.Form do
         cancel_upload(acc, :video, entry.ref)
       end)
 
-    {:noreply, assign(socket, video_url: nil, video_removed: true)}
+    params = Map.put(socket.assigns.form.params || %{}, "video_url", "")
+
+    {:noreply,
+     socket
+     |> assign(video_url: nil, video_removed: true)
+     |> assign_form(Content.change_post(socket.assigns.post, params))}
   end
 
   defp handle_progress(:cover, entry, socket) do
@@ -816,7 +822,29 @@ defmodule MaragaInfoWeb.Admin.PostLive.Form do
             <.editor_card title="Video (optional)">
               <div class="space-y-4">
                 <div
-                  :if={current_video(@video_url, @video_removed, @form)}
+                  :if={
+                    current_video(@video_url, @video_removed, @form) &&
+                      VideoEmbed.embed_src(current_video(@video_url, @video_removed, @form))
+                  }
+                  class="overflow-hidden rounded-lg border border-zinc-200 bg-black"
+                >
+                  <iframe
+                    src={VideoEmbed.embed_src(current_video(@video_url, @video_removed, @form))}
+                    title="Video preview"
+                    class="aspect-video w-full"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                  >
+                  </iframe>
+                </div>
+
+                <div
+                  :if={
+                    current_video(@video_url, @video_removed, @form) &&
+                      is_nil(VideoEmbed.embed_src(current_video(@video_url, @video_removed, @form)))
+                  }
                   class="relative overflow-hidden rounded-lg border border-zinc-200 bg-black"
                 >
                   <video
@@ -846,6 +874,20 @@ defmodule MaragaInfoWeb.Admin.PostLive.Form do
                   </span>
                   <.live_file_input upload={@uploads.video} class="sr-only" />
                 </label>
+
+                <div class="space-y-1">
+                  <label class="block text-xs font-medium text-zinc-600">
+                    Or paste a YouTube / Vimeo link
+                  </label>
+                  <.input
+                    field={@form[:video_url]}
+                    type="url"
+                    placeholder="https://www.youtube.com/watch?v=…"
+                  />
+                  <p class="text-xs text-zinc-400">
+                    The video will be embedded and play inline. Leave the upload empty when using a link.
+                  </p>
+                </div>
 
                 <p :for={entry <- @uploads.video.entries} class="text-xs text-zinc-500">
                   Uploading {entry.client_name} — {entry.progress}%

@@ -33,6 +33,13 @@ defmodule MaragaInfoWeb.HomeLive.VoterDriveTest do
     assert registration.interests == ["Civic Education", "Digital Organizing"]
   end
 
+  test "links the second hero action to the volunteer form", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    assert has_element?(view, ~s|a[href="#volunteer"]:not([target="_blank"])|)
+    assert has_element?(view, "#volunteer #volunteer-form")
+  end
+
   test "requires an interest and location details", %{conn: conn} do
     initial_count = Repo.aggregate(Registration, :count)
     {:ok, view, _html} = live(conn, ~p"/")

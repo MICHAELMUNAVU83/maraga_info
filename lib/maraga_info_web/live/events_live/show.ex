@@ -42,9 +42,18 @@ defmodule MaragaInfoWeb.EventsLive.Show do
             <.icon name="hero-arrow-left-mini" class="h-4 w-4" /> Campaign Calendar
           </.link>
 
-          <h1 class="mt-6 font-head text-3xl uppercase tracking-[0.04em] text-blueink md:text-4xl">
-            {@event.title}
-          </h1>
+          <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <h1 class="font-head text-3xl uppercase tracking-[0.04em] text-blueink md:text-4xl">
+              {@event.title}
+            </h1>
+            <a
+              :if={ticketed_event?(@event)}
+              href="#ticket-payment-details"
+              class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[5px] bg-crimson px-6 py-3 font-head text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-sm transition hover:bg-blueink"
+            >
+              Buy Tickets <.icon name="hero-ticket-mini" class="h-4 w-4" />
+            </a>
+          </div>
 
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-grayink">
             <p class="flex items-center gap-1.5">
@@ -66,7 +75,8 @@ defmodule MaragaInfoWeb.EventsLive.Show do
 
           <p
             :if={present?(@event.description)}
-            class="mt-8 whitespace-pre-line text-base leading-7 text-grayink"
+            id="ticket-payment-details"
+            class="mt-8 scroll-mt-8 whitespace-pre-line text-base leading-7 text-grayink"
           >
             {@event.description}
           </p>
@@ -95,4 +105,10 @@ defmodule MaragaInfoWeb.EventsLive.Show do
 
   defp present?(nil), do: false
   defp present?(value) when is_binary(value), do: String.trim(value) != ""
+
+  defp ticketed_event?(%{description: description}) when is_binary(description) do
+    String.contains?(String.downcase(description), "ticket")
+  end
+
+  defp ticketed_event?(_event), do: false
 end

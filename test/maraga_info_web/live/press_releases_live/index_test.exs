@@ -32,4 +32,18 @@ defmodule MaragaInfoWeb.PressReleasesLive.IndexTest do
     assert html =~ "David Maraga on the national conversation"
     refute html =~ "Media Gallery"
   end
+
+  test "embeds a media appearance video on its article page", %{conn: conn} do
+    post =
+      post_fixture(%{
+        title: "David Maraga television interview",
+        category: MaragaInfo.Content.Post.media_invitation_category(),
+        video_url: "https://www.youtube.com/watch?v=XAZy5xHF9i0"
+      })
+
+    {:ok, _view, html} = live(conn, ~p"/blog/#{post.slug}")
+
+    assert html =~ "https://www.youtube.com/embed/XAZy5xHF9i0"
+    assert html =~ "David Maraga television interview video"
+  end
 end

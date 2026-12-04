@@ -6,6 +6,7 @@ defmodule MaragaInfoWeb.BlogLive.Show do
   alias MaragaInfoWeb.RichText
   alias MaragaInfoWeb.Seo
   alias MaragaInfoWeb.Uploads
+  alias MaragaInfoWeb.VideoEmbed
 
   @impl true
   def mount(_params, _session, socket) do
@@ -80,7 +81,23 @@ defmodule MaragaInfoWeb.BlogLive.Show do
           </div>
 
           <div
-            :if={@post.video_url}
+            :if={@post.video_url && VideoEmbed.embed_src(@post.video_url)}
+            class="mx-auto mt-12 max-w-[1048px] overflow-hidden rounded-[8px] bg-black shadow-[0_18px_55px_rgba(15,30,80,0.12)]"
+          >
+            <iframe
+              src={VideoEmbed.embed_src(@post.video_url)}
+              title={@post.title <> " video"}
+              class="aspect-video w-full"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            >
+            </iframe>
+          </div>
+
+          <div
+            :if={@post.video_url && is_nil(VideoEmbed.embed_src(@post.video_url))}
             class="mx-auto mt-12 max-w-[1048px] overflow-hidden rounded-[8px] bg-black shadow-[0_18px_55px_rgba(15,30,80,0.12)]"
           >
             <video src={@post.video_url} controls preload="metadata" class="aspect-video w-full">
