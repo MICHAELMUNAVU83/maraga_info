@@ -49,7 +49,7 @@ defmodule MaragaInfoWeb.EventsLive.Show do
             <a
               :if={ticketed_event?(@event)}
               href="#ticket-payment-details"
-              class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[5px] bg-crimson px-6 py-3 font-head text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-sm transition hover:bg-blueink"
+              class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[5px] bg-[#C8102E] px-6 py-3 font-head text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:bg-[#A00D25]"
             >
               Buy Tickets <.icon name="hero-ticket-mini" class="h-4 w-4" />
             </a>
