@@ -81,6 +81,14 @@ const Hooks = {
       };
       this.commit = () => {
         this.xInput?.dispatchEvent(new Event("input", { bubbles: true }));
+
+        if (this.el.dataset.positionEvent) {
+          this.pushEvent(this.el.dataset.positionEvent, {
+            index: this.el.dataset.positionIndex,
+            x: this.x,
+            y: this.y,
+          });
+        }
       };
 
       this.handlePointerDown = (event) => {

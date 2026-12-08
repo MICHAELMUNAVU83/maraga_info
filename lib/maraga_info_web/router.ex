@@ -43,7 +43,7 @@ defmodule MaragaInfoWeb.Router do
       live "/media-invitations", PressReleasesLive.Index
       live "/media/photos", MediaLive.Index
       live "/media/videos", MediaLive.Index
-      live "/media", MediaLive.Index
+      live "/media", PressReleasesLive.Index
       live "/blog", BlogLive.Index
       live "/blog/:slug", BlogLive.Show
     end

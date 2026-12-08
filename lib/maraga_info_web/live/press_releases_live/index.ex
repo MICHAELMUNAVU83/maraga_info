@@ -153,12 +153,12 @@ defmodule MaragaInfoWeb.PressReleasesLive.Index do
     do: Calendar.strftime(published_at, "%b %-d, %Y")
 
   defp scope_from_path(path) do
-    if String.ends_with?(path, "/media-invitations") do
+    if path in ["/media", "/media-invitations"] do
       %{
         scope: :media_invitations,
         title: "Maraga in the Media",
         heading: "Maraga in the Media",
-        canonical_path: "/media-invitations",
+        canonical_path: "/media",
         layout: :cards,
         description:
           "Watch David Maraga's television interviews, podcast conversations, and other media appearances."

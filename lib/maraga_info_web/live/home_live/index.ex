@@ -364,14 +364,26 @@ defmodule MaragaInfoWeb.HomeLive.Index do
     case Map.get(content, "home.hero.bg_images") do
       json when is_binary(json) and json != "" ->
         case Jason.decode(json) do
-          {:ok, [_ | _] = images} -> images
-          _ -> [get_content(content, "home.hero.bg_image", @default_hero_image)]
+          {:ok, [_ | _] = images} ->
+            Enum.map(images, &normalize_hero_image/1)
+
+          _ ->
+            [
+              normalize_hero_image(
+                get_content(content, "home.hero.bg_image", @default_hero_image)
+              )
+            ]
         end
 
       _ ->
-        [get_content(content, "home.hero.bg_image", @default_hero_image)]
+        [normalize_hero_image(get_content(content, "home.hero.bg_image", @default_hero_image))]
     end
   end
+
+  defp normalize_hero_image(url) when is_binary(url), do: %{url: url, x: 50, y: 30}
+
+  defp normalize_hero_image(%{"url" => url} = image),
+    do: %{url: url, x: image["x"] || 50, y: image["y"] || 30}
 
   defp hero_interval_ms(content) do
     seconds =
@@ -632,7 +644,7 @@ defmodule MaragaInfoWeb.HomeLive.Index do
         <div
           :for={{image, index} <- Enum.with_index(@bg_images)}
           class={["hero-slide", index == 0 && "is-active"]}
-          style={"background-position: center 30%; background-image: url('#{image}');"}
+          style={"background-position: #{image.x}% #{image.y}%; background-image: url('#{image.url}');"}
         >
         </div>
       </div>
@@ -641,7 +653,7 @@ defmodule MaragaInfoWeb.HomeLive.Index do
         :if={length(@bg_images) <= 1}
         aria-hidden="true"
         class="absolute inset-0 bg-cover"
-        style={"background-position: center 30%; background-image: url('#{List.first(@bg_images)}');"}
+        style={"background-position: #{List.first(@bg_images).x}% #{List.first(@bg_images).y}%; background-image: url('#{List.first(@bg_images).url}');"}
       >
       </div>
 

@@ -178,12 +178,30 @@ defmodule MaragaInfoWeb.Admin.HomePageLive do
     {:noreply, cancel_upload(socket, String.to_existing_atom(name), ref)}
   end
 
-  def handle_event("remove_hero_image", %{"url" => url}, socket) do
-    hero_images = List.delete(socket.assigns.hero_images, url)
+  def handle_event("remove_hero_image", %{"index" => index}, socket) do
+    {index, ""} = Integer.parse(index)
+    hero_images = List.delete_at(socket.assigns.hero_images, index)
 
     Content.upsert_settings(%{"home.hero.bg_images" => Jason.encode!(hero_images)})
 
     {:noreply, assign(socket, :hero_images, hero_images)}
+  end
+
+  def handle_event("update_hero_position", %{"index" => index, "x" => x, "y" => y}, socket) do
+    with {index, ""} <- Integer.parse(to_string(index)),
+         true <- index in 0..(length(socket.assigns.hero_images) - 1) do
+      hero_images =
+        List.update_at(socket.assigns.hero_images, index, fn image ->
+          image
+          |> Map.put("x", percentage(x))
+          |> Map.put("y", percentage(y))
+        end)
+
+      Content.upsert_settings(%{"home.hero.bg_images" => Jason.encode!(hero_images)})
+      {:noreply, assign(socket, :hero_images, hero_images)}
+    else
+      _ -> {:noreply, socket}
+    end
   end
 
   def handle_event(
@@ -212,7 +230,7 @@ defmodule MaragaInfoWeb.Admin.HomePageLive do
   defp handle_progress(:hero_bg, entry, socket) do
     if entry.done? do
       url = consume_uploaded_entry(socket, entry, fn meta -> Uploads.store_entry(meta, entry) end)
-      hero_images = socket.assigns.hero_images ++ [url]
+      hero_images = socket.assigns.hero_images ++ [%{"url" => url, "x" => 50, "y" => 30}]
 
       Content.upsert_settings(%{"home.hero.bg_images" => Jason.encode!(hero_images)})
 
@@ -248,17 +266,37 @@ defmodule MaragaInfoWeb.Admin.HomePageLive do
     case Map.get(settings, "home.hero.bg_images") do
       json when is_binary(json) and json != "" ->
         case Jason.decode(json) do
-          {:ok, images} when is_list(images) -> images
+          {:ok, images} when is_list(images) -> Enum.map(images, &normalize_hero_image/1)
           _ -> []
         end
 
       _ ->
         case Map.get(settings, "home.hero.bg_image") do
-          url when is_binary(url) and url != "" -> [url]
+          url when is_binary(url) and url != "" -> [normalize_hero_image(url)]
           _ -> []
         end
     end
   end
+
+  defp normalize_hero_image(url) when is_binary(url),
+    do: %{"url" => url, "x" => 50, "y" => 30}
+
+  defp normalize_hero_image(%{"url" => url} = image) when is_binary(url) do
+    %{"url" => url, "x" => percentage(image["x"] || 50), "y" => percentage(image["y"] || 30)}
+  end
+
+  defp normalize_hero_image(_), do: %{"url" => "", "x" => 50, "y" => 30}
+
+  defp percentage(value) when is_number(value), do: value |> round() |> max(0) |> min(100)
+
+  defp percentage(value) when is_binary(value) do
+    case Float.parse(value) do
+      {number, _} -> percentage(number)
+      :error -> 50
+    end
+  end
+
+  defp percentage(_), do: 50
 
   defp direction_offset("previous"), do: -1
   defp direction_offset("next"), do: 1
@@ -743,24 +781,51 @@ defmodule MaragaInfoWeb.Admin.HomePageLive do
       <label class="mb-1.5 block text-sm font-medium leading-6 text-zinc-800">
         Background Images (slideshow)
       </label>
+      <p class="mb-3 text-xs text-zinc-500">
+        Drag the image to choose the visible area on the homepage. Changes save automatically.
+      </p>
 
       <div :if={@hero_images != []} class="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div
-          :for={{url, index} <- Enum.with_index(@hero_images)}
+          :for={{image, index} <- Enum.with_index(@hero_images)}
+          id={"hero-image-position-#{index}"}
+          phx-hook="ImagePositionEditor"
+          data-position-event="update_hero_position"
+          data-position-index={index}
+          data-position-x={image["x"]}
+          data-position-y={image["y"]}
           class="group relative overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50"
         >
-          <img src={url} alt="Hero slide" class="h-28 w-full object-cover" />
+          <div data-position-frame class="relative h-28 cursor-move touch-none overflow-hidden">
+            <img
+              data-position-image
+              src={image["url"]}
+              alt="Hero slide"
+              class="h-full w-full select-none object-cover"
+              style={"object-position: #{image["x"]}% #{image["y"]}%"}
+              draggable="false"
+            />
+          </div>
+          <input data-position-x type="hidden" value={image["x"]} />
+          <input data-position-y type="hidden" value={image["y"]} />
           <span class="absolute left-1 top-1 rounded bg-blueink/85 px-2 py-1 text-xs font-semibold text-white">
             {index + 1}
           </span>
           <button
             type="button"
             phx-click="remove_hero_image"
-            phx-value-url={url}
+            phx-value-index={index}
             class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-red-500 shadow transition hover:bg-red-500 hover:text-white"
             aria-label="Remove image"
           >
             <.icon name="hero-x-mark-mini" class="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            data-position-reset
+            class="absolute bottom-10 right-1 rounded bg-white/90 px-2 py-1 text-[11px] font-medium text-zinc-700 shadow hover:bg-white"
+          >
+            Centre image
           </button>
           <div class="flex items-center justify-between border-t border-zinc-200 bg-white px-2 py-1.5">
             <button
