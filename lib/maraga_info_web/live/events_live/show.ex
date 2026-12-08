@@ -78,7 +78,10 @@ defmodule MaragaInfoWeb.EventsLive.Show do
             id="ticket-payment-details"
             class="mt-8 scroll-mt-8 whitespace-pre-line text-base leading-7 text-grayink"
           >
-            {@event.description}
+            <% {intro, payment} = split_payment_details(@event.description) %>{intro}<strong
+              :if={payment}
+              class="font-bold text-ink"
+            >{payment}</strong>
           </p>
 
           <div class="mt-10">
@@ -111,4 +114,15 @@ defmodule MaragaInfoWeb.EventsLive.Show do
   end
 
   defp ticketed_event?(_event), do: false
+
+  defp split_payment_details(description) do
+    case :binary.match(description, "Tickets Available Through") do
+      {idx, _} ->
+        {binary_part(description, 0, idx),
+         binary_part(description, idx, byte_size(description) - idx)}
+
+      :nomatch ->
+        {description, nil}
+    end
+  end
 end
