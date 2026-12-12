@@ -1,0 +1,7 @@
+<iframe src="https://davidmaraga.info/ukatiba-newsletter-vol-5/"
+  title="Ukatiba Newsletter, Volume 5"
+  style="display:block;width:100%;height:88vh;min-height:620px;max-height:960px;border:0;border-radius:12px;background:#0b0f0b"
+  allow="clipboard-write; fullscreen" loading="lazy"></iframe>
+<p style="text-align:center;margin-top:10px">
+  <a href="https://davidmaraga.info/ukatiba-newsletter-vol-5/" target="_blank" rel="noopener">Open full screen in a new tab</a>
+</p>

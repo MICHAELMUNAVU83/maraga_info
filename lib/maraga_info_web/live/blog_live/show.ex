@@ -70,7 +70,7 @@ defmodule MaragaInfoWeb.BlogLive.Show do
           </div>
 
           <div
-            :if={@post.image_url}
+            :if={@post.image_url && !@post.embed_url}
             class="mx-auto mt-12 max-w-[1048px] overflow-hidden rounded-[8px] shadow-[0_18px_55px_rgba(15,30,80,0.12)]"
           >
             <img
@@ -105,6 +105,27 @@ defmodule MaragaInfoWeb.BlogLive.Show do
           </div>
 
           <div class="mx-auto mt-12 max-w-[760px] space-y-12 text-[1.12rem] leading-9 text-ink">
+            <div :if={@post.embed_url} class="lg:-mx-[144px]">
+              <iframe
+                src={@post.embed_url}
+                title={@post.title}
+                style="display:block;width:100%;height:88vh;min-height:620px;max-height:960px;border:0;border-radius:12px;background:#0b0f0b"
+                allow="clipboard-write; fullscreen"
+                loading="lazy"
+              >
+              </iframe>
+              <p style="text-align:center;margin-top:10px">
+                <a
+                  href={@post.embed_url}
+                  target="_blank"
+                  rel="noopener"
+                  class="font-semibold text-blueink transition hover:text-crimson"
+                >
+                  Open full screen in a new tab
+                </a>
+              </p>
+            </div>
+
             <div
               :if={Post.canva_embed_src(@post.canva_embed_url)}
               class="overflow-hidden rounded-[8px] bg-white shadow-[0_12px_40px_rgba(15,30,80,0.1)] lg:-mx-[144px]"

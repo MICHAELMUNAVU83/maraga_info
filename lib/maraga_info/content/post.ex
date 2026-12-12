@@ -41,6 +41,9 @@ defmodule MaragaInfo.Content.Post do
     field :image_position_y, :integer, default: 50
     field :canva_embed_url, :string
     field :newsletter_volume, :string
+    # Address of a self-hosted interactive newsletter, shown in an iframe. Set by
+    # migration alongside the hosted files, so it is not cast from admin input.
+    field :embed_url, :string
     field :status, Ecto.Enum, values: [:draft, :published], default: :draft
     field :published_at, :utc_datetime
     field :is_featured, :boolean, default: false

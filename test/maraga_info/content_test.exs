@@ -43,6 +43,12 @@ defmodule MaragaInfo.ContentTest do
 
     import MaragaInfo.ContentFixtures
 
+    # Migrations publish real posts; these tests need to start from none.
+    setup do
+      MaragaInfo.Repo.delete_all(Post)
+      :ok
+    end
+
     @invalid_attrs %{
       title: nil,
       category: nil,

@@ -19,6 +19,9 @@ defmodule MaragaInfoWeb.Endpoint do
   # the release's immutable priv/static assets.
   plug MaragaInfoWeb.UploadsStatic
 
+  # Hosted newsletters are folders in priv/static; serve index.html at their root.
+  plug MaragaInfoWeb.NewsletterStatic
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # You should set gzip to true if you are running phx.digest
